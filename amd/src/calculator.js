@@ -52,12 +52,9 @@ define([], function () {
 
             // Number (supports decimals).
             if (isDigit(c) || (c === "." && isDigit(s[i + 1]))) {
-                let start = i;
-                i++;
-                while (i < s.length && (isDigit(s[i]) || s[i] === ".")) {
-                    i++;
-                }
-                tokens.push({type: "number", value: s.slice(start, i)});
+                const match = /^(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/.exec(s.slice(i));
+                tokens.push({type: "number", value: match[0]});
+                i += match[0].length;
                 continue;
             }
 
@@ -98,7 +95,7 @@ define([], function () {
         "%": 3,
         "+": 2,
         "-": 2,
-        "u-": 4.5,
+        "u-": 3.5,
     };
 
     /**
@@ -106,6 +103,60 @@ define([], function () {
      */
     const rightAssociative = {
         "^": true,
+    };
+
+    /**
+     * Verify token order and distinguish function calls from grouping parentheses.
+     * @param {Array} tokens
+     */
+    const validateTokens = tokens => {
+        let expectValue = true;
+        const frames = [];
+        tokens.forEach((token, index) => {
+            const prev = tokens[index - 1];
+            if (token.type === "unknown") {
+                throw new Error("error_unknown_token");
+            }
+            if (token.type === "number" || token.type === "ident") {
+                if (!expectValue) {
+                    throw new Error("error_invalid_expression");
+                }
+                expectValue = token.type === "ident" && tokens[index + 1]?.value === "(";
+                return;
+            }
+            if (token.value === "(") {
+                if (!expectValue) {
+                    throw new Error("error_invalid_expression");
+                }
+                frames.push(prev?.type === "ident");
+                return;
+            }
+            if (token.value === ")" || token.value === ",") {
+                if (!frames.length || expectValue || (token.value === "," && !frames[frames.length - 1])) {
+                    throw new Error("error_invalid_expression");
+                }
+                if (token.value === ")") {
+                    frames.pop();
+                    expectValue = false;
+                } else {
+                    expectValue = true;
+                }
+                return;
+            }
+            if (token.value === "!") {
+                if (expectValue) {
+                    throw new Error("error_invalid_expression");
+                }
+            } else if (token.value !== "-" || !expectValue) {
+                if (expectValue) {
+                    throw new Error("error_invalid_expression");
+                }
+                expectValue = true;
+            }
+        });
+        if (expectValue || frames.length) {
+            throw new Error("error_invalid_expression");
+        }
     };
 
     /**
@@ -207,19 +258,6 @@ define([], function () {
                 if (unary) {
                     // Convert unary '-' into 'u-' operator.
                     const u = {type: "op", value: "u-"};
-                    while (stack.length) {
-                        const top = stack[stack.length - 1];
-                        if (top.value === "(" || top.type === "func") {
-                            break;
-                        }
-                        const topPrec = precedence[top.value] ?? 0;
-                        const curPrec = precedence[u.value] ?? 0;
-                        if (curPrec <= topPrec) {
-                            output.push(stack.pop());
-                        } else {
-                            break;
-                        }
-                    }
                     stack.push(u);
                     continue;
                 }
@@ -310,7 +348,11 @@ define([], function () {
      * @returns {number}
      */
     const evaluate = (expr) => {
+        if (expr.length > 4096) {
+            throw new Error("error_invalid_expression");
+        }
         const tokens = tokenize(expr);
+        validateTokens(tokens);
         const rpn = toRpn(tokens);
         const stack = [];
 
@@ -406,7 +448,7 @@ define([], function () {
             const t = rpn[i];
 
             if (t.type === "number") {
-                stack.push(parseFloat(t.value));
+                stack.push(Number(t.value));
                 continue;
             }
 
@@ -511,6 +553,9 @@ define([], function () {
 
         let history = document.getElementById("scicalc-history");
         history.prepend(item);
+        if (history.children.length > MAX_HISTORY_ITEMS) {
+            history.lastElementChild.remove();
+        }
 
         // Persist.
         historyItems.unshift({expr: expr, result: result, ts: Date.now()});
@@ -680,27 +725,17 @@ define([], function () {
     let historyKey = null;
     let historyItems = null;
 
-    const init = (cmid) => {
+    const init = (cmid, userid) => {
         const calculator = document.querySelector("#calculator-area");
         calculator.style.display = "block"
 
         const input = document.getElementById("scicalc-display");
-        historyKey = `mod_scicalc_history_v1_${cmid}`;
+        historyKey = `mod_scicalc_history_v2_${userid}_${cmid}`;
         historyItems = loadHistory();
         renderHistory();
 
-        let equalsLocked = false;
-        let calculatorcontrols = document.querySelector("#calculator-area .calculator-controls")
+        const calculatorcontrols = document.querySelector("#calculator-area .calculator-controls");
         calculatorcontrols.addEventListener("click", (event) => {
-            if (equalsLocked) {
-                alert("Don't double-click.");
-                return;
-            }
-            equalsLocked = true;
-            window.setTimeout(() => {
-                equalsLocked = false;
-            }, 250);
-
             const btn = event.target.closest("[data-action]");
             if (!btn) {
                 return;
@@ -776,5 +811,5 @@ define([], function () {
         deg.addEventListener("change", () => (angleMode = "DEG"));
     };
 
-    return {init: init};
+    return {init: init, evaluate: evaluate};
 });

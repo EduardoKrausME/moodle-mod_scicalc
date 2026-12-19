@@ -45,6 +45,11 @@ class mod_scicalc_mod_form extends moodleform_mod {
 
         $this->standard_intro_elements(get_string("intro", "scicalc"));
 
+        foreach (['allowsolve', 'allowsimplify', 'showsteps'] as $setting) {
+            $mform->addElement('selectyesno', $setting, get_string($setting, 'scicalc'));
+            $mform->setDefault($setting, 1);
+        }
+
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
     }

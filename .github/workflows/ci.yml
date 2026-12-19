@@ -7,6 +7,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  javascript:
+    runs-on: ubuntu-22.04
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Test AMD source
+      run: node --test tests/js/algebra.test.cjs
+    - name: Test AMD build
+      run: SCICALC_BUILD=1 node --test tests/js/algebra.test.cjs
+
   test:
     runs-on: ubuntu-22.04
 

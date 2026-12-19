@@ -15,9 +15,12 @@
   * Functions: `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sqrt`, `abs`, `ln`, `log`, `exp`, `pow`, `min`, `max`, `floor`, `ceil`, `round`
   * Factorial: `!`
 * Input field with **Enter = calculate**
-* **Local history** (on the page) with click-to-reuse results
+* **Solve** mode with variable selection, real roots, domain conditions and algebraic steps
+* **Simplify and expand** mode for multivariable polynomials with exact rational coefficients
+* Activity settings to enable Solve, Simplify and the display of steps independently
+* **Local history** in the browser, scoped to the Moodle user and activity, with click-to-reuse calculations
 * `course_module_viewed` event triggered when accessing the activity
-* No collection of personal data (Privacy Provider `null_provider`)
+* No personal data stored by the plugin on the Moodle server (Privacy Provider `null_provider`)
 
 ## How to use
 
@@ -58,6 +61,38 @@ When opening the activity, the user will see the calculator with a display, butt
   * `5!`
 
 > Tip: function buttons automatically insert `func(` to make it easier.
+
+## Algebra
+
+Select Solve and enter an equation, then choose the variable to isolate:
+
+* `F=m*a`, solve for `m` -> `F/a`, provided `a != 0`
+* `V=pi*r^2*h`, solve for `h` -> `V/(pi*r^2)`
+* `2*x+6=20` -> `x = 7`
+* `x^2-9=0` -> `x = 3` or `x = -3`
+* `E=m*c^2`, solve for `c` -> both real square-root branches, when defined
+
+In Simplify and expand mode, enter `2*x+3*x` or `(x+2)^2`.
+Variable names are case-sensitive; lowercase `pi` and `e` are reserved constants.
+Use explicit multiplication between named variables or before parentheses, e.g. `m*a` or `x*(x+1)`.
+
+The bounded algebra engine handles single-occurrence rearrangements with arithmetic and squares/square
+roots, linear equations, numerical quadratic equations, and polynomial simplification (with rational
+numeric denominators). It is not a general-purpose CAS: transcendental equations, arbitrary powers,
+symbolic quadratic coefficients and general rational equations are not supported.
+Conditional solutions apply only when the listed conditions hold; substitute special parameter
+values into the original equation to solve those cases separately. No external service or AI is used.
+
+Teachers can hide either algebra mode or its steps per activity. Existing and new activities enable these
+features by default. This is a presentation setting, not an exam security boundary.
+
+The ordinary calculator remains the default mode. Its history is local to the browser; legacy history
+was not imported into the new user-scoped storage because its original owner could not be determined.
+
+## Automated JavaScript tests
+
+Run `node --test tests/js/algebra.test.cjs` to test the AMD source and
+`SCICALC_BUILD=1 node --test tests/js/algebra.test.cjs` to test the deployed AMD build.
 
 ## Security
 

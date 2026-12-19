@@ -77,12 +77,24 @@ $PAGE->requires->strings_for_js([
     "error_invalid_expression",
     "error_non_finite_result",
 ], "mod_scicalc");
-$PAGE->requires->js_call_amd("mod_scicalc/calculator", "init", [$cm->id]);
+$PAGE->requires->js_call_amd("mod_scicalc/calculator", "init", [$cm->id, $USER->id]);
+if ($scicalc->allowsolve || $scicalc->allowsimplify) {
+    $PAGE->requires->strings_for_js([
+        'algebra_invalid', 'algebra_unsupported', 'algebra_limit', 'algebra_domain',
+        'algebra_equation', 'algebra_variable', 'algebra_degenerate', 'algebra_no_solution',
+        'algebra_infinite', 'algebra_conditional', 'error_generic',
+    ], 'mod_scicalc');
+    $PAGE->requires->js_call_amd('mod_scicalc/algebra_ui', 'init');
+}
 echo $OUTPUT->header();
 
 $data = (object) [
     "intro" => format_module_intro("scicalc", $scicalc, $cm->id),
     "cmid" => $cm->id,
+    "allowsolve" => (bool)$scicalc->allowsolve,
+    "allowsimplify" => (bool)$scicalc->allowsimplify,
+    "showsteps" => (bool)$scicalc->showsteps,
+    "hasalgebra" => (bool)($scicalc->allowsolve || $scicalc->allowsimplify),
 ];
 echo $OUTPUT->render_from_template("mod_scicalc/view", $data);
 

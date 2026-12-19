@@ -29,5 +29,23 @@
  * @return bool True on success.
  */
 function xmldb_scicalc_upgrade($oldversion) {
+    global $DB;
+
+    if ($oldversion < 2026121900) {
+        $dbman = $DB->get_manager();
+        $table = new xmldb_table('scicalc');
+        $previous = 'introformat';
+
+        foreach (['allowsolve', 'allowsimplify', 'showsteps'] as $name) {
+            $field = new xmldb_field($name, XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1', $previous);
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+            $previous = $name;
+        }
+
+        upgrade_mod_savepoint(true, 2026121900, 'scicalc');
+    }
+
     return true;
 }

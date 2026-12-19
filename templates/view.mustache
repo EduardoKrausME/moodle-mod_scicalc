@@ -27,6 +27,54 @@
 
     {{{intro}}}
 
+    {{#hasalgebra}}
+        <div class="form-group mb-3">
+            <label for="scicalc-mode">{{#str}}algebra_mode, scicalc{{/str}}</label>
+            <select class="custom-select form-select" id="scicalc-mode">
+                <option value="calculate">{{#str}}calculator_title, scicalc{{/str}}</option>
+                {{#allowsolve}}<option value="solve">{{#str}}algebra_solve, scicalc{{/str}}</option>{{/allowsolve}}
+                {{#allowsimplify}}<option value="simplify">{{#str}}algebra_simplify, scicalc{{/str}}</option>{{/allowsimplify}}
+            </select>
+        </div>
+        <div id="scicalc-algebra" class="d-none mb-4">
+            <form id="scicalc-algebra-form" autocomplete="off">
+                <div class="form-group mb-3">
+                    <label for="scicalc-expression">{{#str}}algebra_expression, scicalc{{/str}}</label>
+                    <input id="scicalc-expression" class="form-control" type="text" maxlength="512"
+                           spellcheck="false" aria-describedby="scicalc-algebra-help" required>
+                    <div id="scicalc-algebra-help" class="form-text">
+                        <span id="scicalc-solve-help">{{#str}}algebra_solve_help, scicalc{{/str}}</span>
+                        <span id="scicalc-simplify-help" class="d-none">{{#str}}algebra_simplify_help, scicalc{{/str}}</span>
+                    </div>
+                </div>
+                <div id="scicalc-variable-group" class="form-group mb-3">
+                    <label for="scicalc-variable">{{#str}}algebra_variable_label, scicalc{{/str}}</label>
+                    <select id="scicalc-variable" class="custom-select form-select"></select>
+                </div>
+                <button class="btn btn-primary" type="submit">
+                    <span id="scicalc-solve-action">{{#str}}algebra_solve, scicalc{{/str}}</span>
+                    <span id="scicalc-simplify-action" class="d-none">{{#str}}algebra_simplify, scicalc{{/str}}</span>
+                </button>
+            </form>
+            <div id="scicalc-algebra-error" class="alert alert-danger d-none mt-3" role="alert"></div>
+            <div id="scicalc-algebra-result" class="card p-3 mt-3 d-none" aria-live="polite">
+                <h3 class="h5">{{#str}}algebra_result, scicalc{{/str}}</h3>
+                <div id="scicalc-solutions" class="text-break"></div>
+                <div id="scicalc-condition-group" class="d-none mt-3">
+                    <h4 class="h6">{{#str}}algebra_conditions, scicalc{{/str}}</h4>
+                    <ul id="scicalc-conditions" class="text-break"></ul>
+                    <p id="scicalc-conditional" class="small mb-0"></p>
+                </div>
+                {{#showsteps}}
+                    <div class="mt-3">
+                        <h4 class="h6">{{#str}}algebra_steps, scicalc{{/str}}</h4>
+                        <ol id="scicalc-steps" class="text-break mb-0"></ol>
+                    </div>
+                {{/showsteps}}
+            </div>
+        </div>
+    {{/hasalgebra}}
+
     <div id="calculator-area" style="display:none;">
         <div class="row g-3">
             <div class="col-12 col-lg-8 mb-4">
@@ -35,13 +83,13 @@
                         <input type="text"
                                class="form-control"
                                id="scicalc-display"
-                               aria-label="Calculator display"
+                               aria-label="{{#str}}calculator_display, scicalc{{/str}}"
                                autocomplete="off"
                                spellcheck="false"
-                               placeholder="e.g. sin(pi/2)+sqrt(9)*2">
+                               placeholder="sqrt(9)*2+sin(30)">
 
                         <div class="btn-group btn-group-sm childcourse-angle-controls" role="group"
-                             aria-label="Angle mode">
+                             aria-label="{{#str}}calculator_angle_mode, scicalc{{/str}}">
                             <input type="radio" class="btn-check" name="anglemode" id="anglemode-deg" checked>
                             <label class="btn btn-outline-secondary" for="anglemode-deg">DEG</label>
 
@@ -178,7 +226,7 @@
                 <code>floor</code>,
                 <code>ceil</code>,
                 <code>round</code>,
-                fatorial <code>(!)</code>,
+                {{#str}}calculator_factorial, scicalc{{/str}} <code>(!)</code>,
                 <code>pi</code>,
                 <code>e</code>.
             </div>

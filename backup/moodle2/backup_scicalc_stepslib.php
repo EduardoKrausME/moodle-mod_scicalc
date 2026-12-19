@@ -32,7 +32,7 @@ class backup_scicalc_activity_structure_step extends backup_activity_structure_s
     protected function define_structure() {
         // Define the root element describing the scicalc instance.
         $scicalc = new backup_nested_element("scicalc", ["id"],
-            ["course", "name", "intro", "introformat"]);
+            ["course", "name", "intro", "introformat", "allowsolve", "allowsimplify", "showsteps"]);
 
         // Define data sources.
         $scicalc->set_source_table("scicalc", ["id" => backup::VAR_ACTIVITYID]);

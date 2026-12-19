@@ -56,9 +56,11 @@ class restore_scicalc_activity_structure_step extends restore_activity_structure
             $data->timemodified = time();
         }
 
-        if ($data->grade < 0) {
-            // Scale found, get mapping.
-            $data->grade = -($this->get_mappingid("scale", abs($data->grade)));
+        // Older backups do not contain these settings.
+        foreach (['allowsolve', 'allowsimplify', 'showsteps'] as $setting) {
+            if (!isset($data->$setting)) {
+                $data->$setting = 1;
+            }
         }
 
         // Create the scicalc instance.
